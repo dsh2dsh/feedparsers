@@ -6,8 +6,8 @@ import (
 
 	xpp "github.com/dsh2dsh/goxpp/v2"
 
-	"github.com/dsh2dsh/gofeed/v2/ext"
-	"github.com/dsh2dsh/gofeed/v2/internal/xml"
+	"github.com/dsh2dsh/feedparsers/ext"
+	"github.com/dsh2dsh/feedparsers/internal/xml"
 )
 
 type itemParser struct {
@@ -35,8 +35,8 @@ func (self *itemParser) Parse() (*ext.ITunesItemExtension, error) {
 	}
 
 	if err := self.p.Expect(xpp.EndTag, name); err != nil {
-		return nil, fmt.Errorf(
-			"gofeed/itunes: unexpected state at the end of item: %w", err)
+		return nil, fmt.Errorf("itunes: unexpected state at the end of item: %w",
+			err)
 	}
 	return self.itunes, nil
 }
@@ -79,7 +79,7 @@ func (self *itemParser) Err() error {
 	case self.err != nil:
 		return self.err
 	case self.p.Err() != nil:
-		return fmt.Errorf("gofeed/itunes: xml parser errored: %w", self.p.Err())
+		return fmt.Errorf("itunes: xml parser errored: %w", self.p.Err())
 	}
 	return nil
 }

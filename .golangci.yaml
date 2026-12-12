@@ -24,7 +24,7 @@ formatters:
       # with the given prefixes are grouped after 3rd-party packages.
       # Default: []
       local-prefixes:
-        - "github.com/dsh2dsh/gofeed/v2"
+        - "github.com/dsh2dsh/feedparsers"
 
 linters:
   enable:
@@ -139,7 +139,7 @@ linters:
       # useful for broadly ignoring packages and/or subpackages from wrapcheck
       # analysis. There are no defaults for this value.
       ignore-package-globs:
-        - "github.com/dsh2dsh/gofeed/v2/*"
+        - "github.com/dsh2dsh/feedparsers/*"
 
   exclusions:
     rules:

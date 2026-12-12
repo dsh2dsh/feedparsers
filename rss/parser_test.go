@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/text/encoding/unicode"
 
-	"github.com/dsh2dsh/gofeed/v2/options"
-	"github.com/dsh2dsh/gofeed/v2/rss"
+	"github.com/dsh2dsh/feedparsers/options"
+	"github.com/dsh2dsh/feedparsers/rss"
 )
 
 func TestParse(t *testing.T) {

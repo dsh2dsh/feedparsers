@@ -1,4 +1,4 @@
-package gofeed_test
+package feedparsers_test
 
 import (
 	"bytes"
@@ -12,10 +12,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dsh2dsh/gofeed/v2"
-	"github.com/dsh2dsh/gofeed/v2/atom"
-	"github.com/dsh2dsh/gofeed/v2/json"
-	"github.com/dsh2dsh/gofeed/v2/rss"
+	"github.com/dsh2dsh/feedparsers"
+	"github.com/dsh2dsh/feedparsers/atom"
+	"github.com/dsh2dsh/feedparsers/json"
+	"github.com/dsh2dsh/feedparsers/rss"
 )
 
 func TestDefaultRSSTranslator_Translate(t *testing.T) {
@@ -33,7 +33,7 @@ func TestDefaultRSSTranslator_Translate(t *testing.T) {
 
 			// Unmarshal expected feed
 			var expected struct {
-				gofeed.Feed
+				feedparsers.Feed
 
 				ErrorContains string `json:"errorContains"`
 			}
@@ -47,7 +47,7 @@ func TestDefaultRSSTranslator_Translate(t *testing.T) {
 			rssFeed, err := rss.NewParser().Parse(bytes.NewReader(f))
 			require.NoError(t, err)
 
-			var translator gofeed.DefaultRSSTranslator
+			var translator feedparsers.DefaultRSSTranslator
 			actual, err := translator.Translate(rssFeed, nil)
 
 			if expected.ErrorContains != "" {
@@ -64,7 +64,7 @@ func TestDefaultRSSTranslator_Translate(t *testing.T) {
 }
 
 func TestDefaultRSSTranslator_Translate_WrongType(t *testing.T) {
-	var translator gofeed.DefaultRSSTranslator
+	var translator feedparsers.DefaultRSSTranslator
 	af, err := translator.Translate("wrong type", nil)
 	require.Nil(t, af)
 	require.Error(t, err)
@@ -85,7 +85,7 @@ func TestDefaultAtomTranslator_Translate(t *testing.T) {
 
 			// Unmarshal expected feed
 			var expected struct {
-				gofeed.Feed
+				feedparsers.Feed
 
 				ErrorContains string `json:"errorContains"`
 			}
@@ -99,7 +99,7 @@ func TestDefaultAtomTranslator_Translate(t *testing.T) {
 			atomFeed, err := atom.NewParser().Parse(bytes.NewReader(f))
 			require.NoError(t, err)
 
-			var translator gofeed.DefaultAtomTranslator
+			var translator feedparsers.DefaultAtomTranslator
 			actual, err := translator.Translate(atomFeed, nil)
 
 			if expected.ErrorContains != "" {
@@ -116,7 +116,7 @@ func TestDefaultAtomTranslator_Translate(t *testing.T) {
 }
 
 func TestDefaultAtomTranslator_Translate_WrongType(t *testing.T) {
-	translator := &gofeed.DefaultAtomTranslator{}
+	translator := &feedparsers.DefaultAtomTranslator{}
 	af, err := translator.Translate("wrong type", nil)
 	assert.Nil(t, af)
 	assert.Error(t, err)
@@ -145,7 +145,7 @@ func TestDefaultJSONTranslator_Translate(t *testing.T) {
 			jsonFeed, err := fp.Parse(bytes.NewReader(f))
 			require.NoError(t, err)
 
-			var translator gofeed.DefaultJSONTranslator
+			var translator feedparsers.DefaultJSONTranslator
 			actual, err := translator.Translate(jsonFeed, nil)
 			require.NoError(t, err)
 
@@ -155,7 +155,7 @@ func TestDefaultJSONTranslator_Translate(t *testing.T) {
 			require.NoError(t, err)
 
 			// Unmarshal expected feed
-			var expected gofeed.Feed
+			var expected feedparsers.Feed
 			require.NoError(t, jsonEnc.Unmarshal(e, &expected),
 				"unmarshal expected json")
 			assert.Equal(t, &expected, actual)
@@ -175,7 +175,7 @@ func TestDefaultJSONTranslator_Translate(t *testing.T) {
 	f, _ := ioutil.ReadFile(ff)
 
 	// Parse actual feed
-	translator := &gofeed.DefaultJSONTranslator{}
+	translator := &feedparsers.DefaultJSONTranslator{}
 	fp := json.NewParser()
 	feed, _ := fp.Parse(bytes.NewReader(f), nil)
 	actual, _ := translator.Translate(feed, nil)
@@ -242,7 +242,7 @@ func TestDefaultJSONTranslator_Translate(t *testing.T) {
 */
 
 func TestDefaultJSONTranslator_Translate_WrongType(t *testing.T) {
-	translator := &gofeed.DefaultJSONTranslator{}
+	translator := &feedparsers.DefaultJSONTranslator{}
 	af, err := translator.Translate("wrong type", nil)
 	assert.Nil(t, af)
 	assert.Error(t, err)
@@ -260,7 +260,7 @@ func TestDisableContentImageScan(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, rssFeed)
 
-	var def gofeed.DefaultRSSTranslator
+	var def feedparsers.DefaultRSSTranslator
 	out, err := def.Translate(rssFeed, nil)
 	require.NoError(t, err)
 	assert.Nil(t, out.Image)
@@ -270,8 +270,8 @@ func TestDisableContentImageScan(t *testing.T) {
 // JSON Feed items without their own authors inherit the feed's top-level
 // authors (JSON Feed 1.1) or author (JSON Feed 1.0).
 func TestJSONFeedItemAuthorFallback(t *testing.T) {
-	translate := func(in string) *gofeed.Feed {
-		var translator gofeed.DefaultJSONTranslator
+	translate := func(in string) *feedparsers.Feed {
+		var translator feedparsers.DefaultJSONTranslator
 		fp := json.NewParser()
 
 		feed, err := fp.Parse(strings.NewReader(in), nil)
@@ -399,7 +399,7 @@ func TestITunesKeywordsCategories(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, rssFeed)
 
-	var def gofeed.DefaultRSSTranslator
+	var def feedparsers.DefaultRSSTranslator
 	feed, err := def.Translate(rssFeed, nil)
 	require.NoError(t, err)
 
@@ -444,7 +444,7 @@ func TestRSSItemAtomLinkFallback(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, rssFeed)
 
-	var def gofeed.DefaultRSSTranslator
+	var def feedparsers.DefaultRSSTranslator
 	feed, err := def.Translate(rssFeed, nil)
 	require.NoError(t, err)
 
@@ -498,7 +498,7 @@ func TestAtomEntryAuthorInheritance(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, rssFeed)
 
-	var def gofeed.DefaultAtomTranslator
+	var def feedparsers.DefaultAtomTranslator
 	feed, err := def.Translate(rssFeed, nil)
 	require.NoError(t, err)
 
@@ -532,7 +532,7 @@ func TestLowercaseITunesNamespaceURI(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, rssFeed)
 
-	var def gofeed.DefaultRSSTranslator
+	var def feedparsers.DefaultRSSTranslator
 	feed, err := def.Translate(rssFeed, nil)
 	require.NoError(t, err)
 

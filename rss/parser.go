@@ -8,15 +8,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dsh2dsh/gofeed/v2/atom"
-	"github.com/dsh2dsh/gofeed/v2/ext"
-	"github.com/dsh2dsh/gofeed/v2/internal/date"
-	"github.com/dsh2dsh/gofeed/v2/internal/dublincore"
-	"github.com/dsh2dsh/gofeed/v2/internal/itunes"
-	"github.com/dsh2dsh/gofeed/v2/internal/media"
-	"github.com/dsh2dsh/gofeed/v2/internal/parsers"
-	"github.com/dsh2dsh/gofeed/v2/internal/xml"
-	"github.com/dsh2dsh/gofeed/v2/options"
+	"github.com/dsh2dsh/feedparsers/atom"
+	"github.com/dsh2dsh/feedparsers/ext"
+	"github.com/dsh2dsh/feedparsers/internal/date"
+	"github.com/dsh2dsh/feedparsers/internal/dublincore"
+	"github.com/dsh2dsh/feedparsers/internal/itunes"
+	"github.com/dsh2dsh/feedparsers/internal/media"
+	"github.com/dsh2dsh/feedparsers/internal/parsers"
+	"github.com/dsh2dsh/feedparsers/internal/xml"
+	"github.com/dsh2dsh/feedparsers/options"
 )
 
 var emptyAttrs = map[string]string{}
@@ -41,7 +41,7 @@ func (self *Parser) Parse(r io.Reader, opts ...options.Option) (*Feed, error) {
 	self.atom = atom.NewExtension(self.p, options.From(self.opts))
 
 	if _, err := self.p.FindRoot(); err != nil {
-		return nil, fmt.Errorf("gofeed/rss: %w", err)
+		return nil, fmt.Errorf("rss: %w", err)
 	}
 
 	self.root(self.p.Name)
@@ -56,7 +56,7 @@ func (self *Parser) Err() error {
 	case self.err != nil:
 		return self.err
 	case self.p.Err() != nil:
-		return fmt.Errorf("gofeed/rss: xml parser errored: %w", self.p.Err())
+		return fmt.Errorf("rss: xml parser errored: %w", self.p.Err())
 	}
 	return nil
 }

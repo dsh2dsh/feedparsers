@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dsh2dsh/gofeed/v2/ext"
-	"github.com/dsh2dsh/gofeed/v2/internal/json"
+	"github.com/dsh2dsh/feedparsers/ext"
+	"github.com/dsh2dsh/feedparsers/internal/json"
 )
 
 // Feed is an Atom Feed

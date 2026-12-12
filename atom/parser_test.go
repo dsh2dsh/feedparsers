@@ -13,8 +13,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dsh2dsh/gofeed/v2/atom"
-	"github.com/dsh2dsh/gofeed/v2/options"
+	"github.com/dsh2dsh/feedparsers/atom"
+	"github.com/dsh2dsh/feedparsers/options"
 )
 
 func TestParse(t *testing.T) {

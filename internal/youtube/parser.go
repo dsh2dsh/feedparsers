@@ -6,8 +6,8 @@ import (
 
 	xpp "github.com/dsh2dsh/goxpp/v2"
 
-	"github.com/dsh2dsh/gofeed/v2/ext"
-	"github.com/dsh2dsh/gofeed/v2/internal/xml"
+	"github.com/dsh2dsh/feedparsers/ext"
+	"github.com/dsh2dsh/feedparsers/internal/xml"
 )
 
 type parser struct {
@@ -34,8 +34,7 @@ func (self *parser) Parse() (*ext.Youtube, error) {
 	}
 
 	if err := self.p.Expect(xpp.EndTag, name); err != nil {
-		return nil, fmt.Errorf(
-			"gofeed/youtube: unexpected state at the end: %w", err)
+		return nil, fmt.Errorf("youtube: unexpected state at the end: %w", err)
 	}
 	return self.yt, nil
 }
@@ -56,8 +55,7 @@ func (self *parser) Err() error {
 	case self.err != nil:
 		return self.err
 	case self.p.Err() != nil:
-		return fmt.Errorf("gofeed/youtube: xml parser errored: %w",
-			self.p.Err())
+		return fmt.Errorf("youtube: xml parser errored: %w", self.p.Err())
 	}
 	return nil
 }

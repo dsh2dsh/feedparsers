@@ -13,13 +13,13 @@ import (
 
 	xpp "github.com/dsh2dsh/goxpp/v2"
 
-	"github.com/dsh2dsh/gofeed/v2/ext"
-	"github.com/dsh2dsh/gofeed/v2/internal/date"
-	"github.com/dsh2dsh/gofeed/v2/internal/media"
-	"github.com/dsh2dsh/gofeed/v2/internal/parsers"
-	"github.com/dsh2dsh/gofeed/v2/internal/xml"
-	"github.com/dsh2dsh/gofeed/v2/internal/youtube"
-	"github.com/dsh2dsh/gofeed/v2/options"
+	"github.com/dsh2dsh/feedparsers/ext"
+	"github.com/dsh2dsh/feedparsers/internal/date"
+	"github.com/dsh2dsh/feedparsers/internal/media"
+	"github.com/dsh2dsh/feedparsers/internal/parsers"
+	"github.com/dsh2dsh/feedparsers/internal/xml"
+	"github.com/dsh2dsh/feedparsers/internal/youtube"
+	"github.com/dsh2dsh/feedparsers/options"
 )
 
 // Atom elements which contain URIs
@@ -52,7 +52,7 @@ func (self *Parser) Parse(r io.Reader, opts ...options.Option) (*Feed, error) {
 	self.p = xml.NewParser(r, opts...)
 
 	if _, err := self.p.FindRoot(); err != nil {
-		return nil, fmt.Errorf("gofeed/atom: %w", err)
+		return nil, fmt.Errorf("atom: %w", err)
 	}
 
 	self.root()
@@ -67,7 +67,7 @@ func (self *Parser) Err() error {
 	case self.err != nil:
 		return self.err
 	case self.p.Err() != nil:
-		return fmt.Errorf("gofeed/atom: xml parser errored: %w", self.p.Err())
+		return fmt.Errorf("atom: xml parser errored: %w", self.p.Err())
 	}
 	return nil
 }
@@ -532,16 +532,15 @@ func (self *Parser) xhtmlContent(name string, escaped bool) (string, error) {
 	}
 
 	if err := self.p.DecodeElement(&content); err != nil {
-		return "", fmt.Errorf("gofeed/atom: extract xhtml text from %q: %w",
-			self.p.Name, err)
+		return "", fmt.Errorf("atom: extract xhtml text from %q: %w", self.p.Name,
+			err)
 	}
 
 	s := content.Inner
 	if escaped {
 		s = "<" + name + ">" + html.UnescapeString(s) + "</" + name + ">"
 		if err := stdxml.Unmarshal([]byte(s), &content); err != nil {
-			return "", fmt.Errorf("gofeed/atom: unmarshal unescaped xhtml %q: %w",
-				name, err)
+			return "", fmt.Errorf("atom: unmarshal unescaped xhtml %q: %w", name, err)
 		}
 		s = content.Inner
 	}
@@ -559,8 +558,8 @@ func (self *Parser) xmlContent(modeXML bool) (string, error) {
 	}
 
 	if err := self.p.DecodeElement(&xmlContent); err != nil {
-		return "", fmt.Errorf("gofeed/atom: extract xhtml text from %q: %w",
-			self.p.Name, err)
+		return "", fmt.Errorf("atom: extract xhtml text from %q: %w", self.p.Name,
+			err)
 	}
 
 	s := strings.TrimSpace(xmlContent.InnerXML)

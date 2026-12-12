@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dsh2dsh/gofeed/v2"
+	"github.com/dsh2dsh/feedparsers"
 )
 
 func TestParse(t *testing.T) {
@@ -30,7 +30,7 @@ func TestParse(t *testing.T) {
 
 			// Unmarshal expected feed
 			var expected struct {
-				gofeed.Feed
+				feedparsers.Feed
 
 				ErrorContains string `json:"errorContains"`
 			}
@@ -42,7 +42,7 @@ func TestParse(t *testing.T) {
 			require.NoError(t, err)
 
 			// Parse actual feed
-			feed, err := gofeed.NewParser().Parse(bytes.NewReader(f))
+			feed, err := feedparsers.NewParser().Parse(bytes.NewReader(f))
 
 			if expected.ErrorContains != "" {
 				t.Log(err)

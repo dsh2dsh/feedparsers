@@ -15,7 +15,7 @@ func MarshalString(v any) (string, error) {
 		jsontext.WithIndent("  "))
 
 	if err := jsonEnc.MarshalEncode(enc, v); err != nil {
-		return "", fmt.Errorf("gofeed/internal/json: marshal to string: %w", err)
+		return "", fmt.Errorf("json: marshal to string: %w", err)
 	}
 	return b.String(), nil
 }

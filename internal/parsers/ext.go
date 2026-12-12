@@ -6,7 +6,7 @@ import (
 
 	xpp "github.com/dsh2dsh/goxpp/v2"
 
-	"github.com/dsh2dsh/gofeed/v2/ext"
+	"github.com/dsh2dsh/feedparsers/ext"
 )
 
 var (
@@ -40,7 +40,7 @@ func ParseExtension(fe ext.Extensions, p *xpp.XMLPullParser) (ext.Extensions, er
 
 func parseExtensionElement(p *xpp.XMLPullParser) (e ext.Extension, err error) {
 	if err = p.Expect(xpp.StartTag, "*"); err != nil {
-		return e, fmt.Errorf("gofeed/internal/shared: %w", err)
+		return e, fmt.Errorf("parsers: %w", err)
 	}
 
 	e.Name = p.Name
@@ -69,7 +69,7 @@ func parseExtensionElement(p *xpp.XMLPullParser) (e ext.Extension, err error) {
 	for {
 		tok, err := p.Next()
 		if err != nil {
-			return e, fmt.Errorf("gofeed/internal/shared: %w", err)
+			return e, fmt.Errorf("parsers: %w", err)
 		}
 
 		if tok == xpp.EndTag {
@@ -109,7 +109,7 @@ func parseExtensionElement(p *xpp.XMLPullParser) (e ext.Extension, err error) {
 	}
 
 	if err = p.Expect(xpp.EndTag, e.Name); err != nil {
-		return e, fmt.Errorf("gofeed/internal/shared: %w", err)
+		return e, fmt.Errorf("parsers: %w", err)
 	}
 	return e, nil
 }

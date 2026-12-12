@@ -16,7 +16,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dsh2dsh/gofeed/v2/json"
+	"github.com/dsh2dsh/feedparsers/json"
 )
 
 func TestParser_Parse(t *testing.T) {

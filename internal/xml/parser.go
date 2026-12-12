@@ -12,8 +12,8 @@ import (
 	"golang.org/x/text/encoding/unicode"
 	"golang.org/x/text/transform"
 
-	"github.com/dsh2dsh/gofeed/v2/internal/parsers"
-	"github.com/dsh2dsh/gofeed/v2/options"
+	"github.com/dsh2dsh/feedparsers/internal/parsers"
+	"github.com/dsh2dsh/feedparsers/options"
 )
 
 // XML attributes whose values are URI references, resolved relative to
@@ -72,14 +72,14 @@ func (self *Parser) FindRoot() (event xpp.XMLEventType, err error) {
 	for {
 		event, err = self.XMLPullParser.Next()
 		if err != nil {
-			return event, fmt.Errorf("gofeed/internal/xml: looking for root: %w", err)
+			return event, fmt.Errorf("xml: looking for root: %w", err)
 		}
 
 		if event == xpp.StartTag {
 			break
 		} else if event == xpp.EndDocument {
 			return event, errors.New(
-				"gofeed/internal/xml: failed to find root node before document end")
+				"xml: failed to find root node before document end")
 		}
 	}
 	return event, nil
@@ -90,7 +90,7 @@ func (self *Parser) FindRoot() (event xpp.XMLEventType, err error) {
 func (self *Parser) Text() string {
 	s, err := self.NextText()
 	if err != nil {
-		self.err = fmt.Errorf("gofeed/internal/xml: parse text: %w", err)
+		self.err = fmt.Errorf("xml: parse text: %w", err)
 		return ""
 	}
 	return strings.TrimSpace(s)
@@ -111,14 +111,13 @@ func (self *Parser) TextURL() string {
 
 func (self *Parser) Skip(tag string) {
 	if err := self.XMLPullParser.Skip(); err != nil {
-		self.err = fmt.Errorf(
-			"gofeed/internal/xml: skip unknown element %q: %w", tag, err)
+		self.err = fmt.Errorf("xml: skip unknown element %q: %w", tag, err)
 	}
 }
 
 func (self *Parser) Expect(event xpp.XMLEventType, name string) error {
 	if err := self.XMLPullParser.Expect(event, name); err != nil {
-		return fmt.Errorf("gofeed/internal/xml: expect %q tag, got %q: %w",
+		return fmt.Errorf("xml: expect %q tag, got %q: %w",
 			name, self.Name, err)
 	}
 	return nil
@@ -137,8 +136,7 @@ func (self *Parser) Next() (xpp.XMLEventType, error) {
 	for {
 		event, err := self.XMLPullParser.Next()
 		if err != nil {
-			return event, fmt.Errorf("gofeed/internal/xml: looking for next tag: %w",
-				err)
+			return event, fmt.Errorf("xml: looking for next tag: %w", err)
 		}
 
 		switch event {
@@ -148,7 +146,7 @@ func (self *Parser) Next() (xpp.XMLEventType, error) {
 			return event, nil
 		case xpp.EndDocument:
 			return event, errors.New(
-				"gofeed/internal/xml: looking for next tag, got unexpected end of the document")
+				"xml: looking for next tag, got unexpected end of the document")
 		}
 	}
 }

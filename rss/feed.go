@@ -6,11 +6,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dsh2dsh/gofeed/v2/atom"
-	"github.com/dsh2dsh/gofeed/v2/ext"
-	"github.com/dsh2dsh/gofeed/v2/internal/date"
-	"github.com/dsh2dsh/gofeed/v2/internal/json"
-	"github.com/dsh2dsh/gofeed/v2/internal/parsers"
+	"github.com/dsh2dsh/feedparsers/atom"
+	"github.com/dsh2dsh/feedparsers/ext"
+	"github.com/dsh2dsh/feedparsers/internal/date"
+	"github.com/dsh2dsh/feedparsers/internal/json"
+	"github.com/dsh2dsh/feedparsers/internal/parsers"
 )
 
 // Feed is an RSS Feed

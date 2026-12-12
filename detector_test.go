@@ -1,4 +1,4 @@
-package gofeed_test
+package feedparsers_test
 
 import (
 	"bytes"
@@ -12,23 +12,23 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/dsh2dsh/gofeed/v2"
+	"github.com/dsh2dsh/feedparsers"
 )
 
 func TestDetectFeedType(t *testing.T) {
 	feedTypeTests := []struct {
 		file     string
-		expected gofeed.FeedType
+		expected feedparsers.FeedType
 	}{
-		{"atom03_feed.xml", gofeed.FeedTypeAtom},
-		{"atom10_feed.xml", gofeed.FeedTypeAtom},
-		{"rss_feed.xml", gofeed.FeedTypeRSS},
-		{"rss_feed_bom.xml", gofeed.FeedTypeRSS},
-		{"rss_feed_leading_spaces.xml", gofeed.FeedTypeRSS},
-		{"rdf_feed.xml", gofeed.FeedTypeRSS},
-		{"unknown_feed.xml", gofeed.FeedTypeUnknown},
-		{"empty_feed.xml", gofeed.FeedTypeUnknown},
-		{"json10_feed.json", gofeed.FeedTypeJSON},
+		{"atom03_feed.xml", feedparsers.FeedTypeAtom},
+		{"atom10_feed.xml", feedparsers.FeedTypeAtom},
+		{"rss_feed.xml", feedparsers.FeedTypeRSS},
+		{"rss_feed_bom.xml", feedparsers.FeedTypeRSS},
+		{"rss_feed_leading_spaces.xml", feedparsers.FeedTypeRSS},
+		{"rdf_feed.xml", feedparsers.FeedTypeRSS},
+		{"unknown_feed.xml", feedparsers.FeedTypeUnknown},
+		{"empty_feed.xml", feedparsers.FeedTypeUnknown},
+		{"json10_feed.json", feedparsers.FeedTypeJSON},
 	}
 
 	for _, test := range feedTypeTests {
@@ -39,7 +39,7 @@ func TestDetectFeedType(t *testing.T) {
 		f, _ := os.ReadFile(path)
 
 		// Get actual value
-		actual := gofeed.DetectFeedType(bytes.NewReader(f))
+		actual := feedparsers.DetectFeedType(bytes.NewReader(f))
 
 		if assert.Equal(t, test.expected, actual, "Feed file %s did not match expected type %d", test.file, test.expected) {
 			fmt.Printf("OK\n")
@@ -57,8 +57,8 @@ func ExampleDetectFeedType() {
 <title>Sample Feed</title>
 </channel>
 </rss>`
-	feedType := gofeed.DetectFeedType(strings.NewReader(feedData))
-	if feedType == gofeed.FeedTypeRSS {
+	feedType := feedparsers.DetectFeedType(strings.NewReader(feedData))
+	if feedType == feedparsers.FeedTypeRSS {
 		fmt.Println("Wow! This is an RSS feed!")
 	}
 }
@@ -68,5 +68,5 @@ func ExampleDetectFeedType() {
 func TestDetectFeedType_ReaderError(t *testing.T) {
 	r := io.MultiReader(strings.NewReader(`<rss version="2.0"></rss>`),
 		iotest.ErrReader(errors.New("boom")))
-	assert.Equal(t, gofeed.FeedTypeUnknown, gofeed.DetectFeedType(r))
+	assert.Equal(t, feedparsers.FeedTypeUnknown, feedparsers.DetectFeedType(r))
 }

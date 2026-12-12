@@ -96,7 +96,7 @@ func (self *ValidReader) CharsetReader(enc string, _ io.Reader,
 	r, err := charsetReader(enc, self.Reader)
 	if err != nil {
 		return nil, fmt.Errorf(
-			"gofeed: unable create charset converter charset=%q: %w", enc, err)
+			"xml: unable create charset converter charset=%q: %w", enc, err)
 	}
 	return self.WithReader(r), nil
 }

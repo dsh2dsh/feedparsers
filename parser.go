@@ -1,4 +1,4 @@
-package gofeed
+package feedparsers
 
 import (
 	"bytes"
@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/dsh2dsh/gofeed/v2/atom"
-	"github.com/dsh2dsh/gofeed/v2/json"
-	"github.com/dsh2dsh/gofeed/v2/options"
-	"github.com/dsh2dsh/gofeed/v2/rss"
+	"github.com/dsh2dsh/feedparsers/atom"
+	"github.com/dsh2dsh/feedparsers/json"
+	"github.com/dsh2dsh/feedparsers/options"
+	"github.com/dsh2dsh/feedparsers/rss"
 )
 
 // ErrFeedTypeNotDetected is returned when the detection system can not figure
@@ -38,8 +38,8 @@ func (f *Parser) init(opts ...options.Option) *Parser {
 	return f
 }
 
-// Parse parses a RSS or Atom or JSON feed into the universal gofeed.Feed. It
-// takes an io.Reader which should return the xml/json content.
+// Parse parses a RSS or Atom or JSON feed into the universal feedparsers.Feed.
+// It takes an io.Reader which should return the xml/json content.
 func (f *Parser) Parse(feed io.Reader, opts ...options.Option) (*Feed, error) {
 	f.opts.Apply(opts...)
 
@@ -73,7 +73,7 @@ func (f *Parser) parseAtomFeed(feed io.Reader) (*Feed, error) {
 
 	result, err := tr.Translate(af, &f.opts)
 	if err != nil {
-		return nil, fmt.Errorf("gofeed: translate atom: %w", err)
+		return nil, fmt.Errorf("feedparsers: translate atom: %w", err)
 	}
 
 	if f.keepOriginalFeed() {
@@ -97,7 +97,7 @@ func (f *Parser) parseRSSFeed(feed io.Reader) (*Feed, error) {
 
 	result, err := tr.Translate(rf, &f.opts)
 	if err != nil {
-		return nil, fmt.Errorf("gofeed: translate rss: %w", err)
+		return nil, fmt.Errorf("feedparsers: translate rss: %w", err)
 	}
 
 	if f.keepOriginalFeed() {
@@ -119,7 +119,7 @@ func (f *Parser) parseJSONFeed(feed io.Reader) (*Feed, error) {
 
 	result, err := tr.Translate(jf, &f.opts)
 	if err != nil {
-		return nil, fmt.Errorf("gofeed: translate json: %w", err)
+		return nil, fmt.Errorf("feedparsers: translate json: %w", err)
 	}
 
 	if f.keepOriginalFeed() {

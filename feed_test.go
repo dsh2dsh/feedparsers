@@ -1,34 +1,34 @@
-package gofeed_test
+package feedparsers_test
 
 import (
 	"sort"
 	"testing"
 	"time"
 
-	"github.com/dsh2dsh/gofeed/v2"
-	"github.com/dsh2dsh/gofeed/v2/ext"
+	"github.com/dsh2dsh/feedparsers"
+	"github.com/dsh2dsh/feedparsers/ext"
 )
 
 func TestFeedSort(t *testing.T) {
-	oldestItem := &gofeed.Item{
+	oldestItem := &feedparsers.Item{
 		PublishedParsed: &[]time.Time{time.Unix(0, 0)}[0],
 	}
-	inbetweenItem := &gofeed.Item{
+	inbetweenItem := &feedparsers.Item{
 		PublishedParsed: &[]time.Time{time.Unix(1, 0)}[0],
 	}
-	newestItem := &gofeed.Item{
+	newestItem := &feedparsers.Item{
 		PublishedParsed: &[]time.Time{time.Unix(2, 0)}[0],
 	}
 
-	feed := gofeed.Feed{
-		Items: []*gofeed.Item{
+	feed := feedparsers.Feed{
+		Items: []*feedparsers.Item{
 			newestItem,
 			oldestItem,
 			inbetweenItem,
 		},
 	}
-	expected := gofeed.Feed{
-		Items: []*gofeed.Item{
+	expected := feedparsers.Feed{
+		Items: []*feedparsers.Item{
 			oldestItem,
 			inbetweenItem,
 			newestItem,
@@ -51,7 +51,7 @@ func TestFeedSort(t *testing.T) {
 }
 
 func TestItemGetExtension(t *testing.T) {
-	item := &gofeed.Item{
+	item := &feedparsers.Item{
 		Extensions: ext.Extensions{
 			"dc": {
 				"creator": []ext.Extension{
@@ -95,7 +95,7 @@ func TestItemGetExtension(t *testing.T) {
 }
 
 func TestItemGetExtensionValue(t *testing.T) {
-	item := &gofeed.Item{
+	item := &feedparsers.Item{
 		Extensions: ext.Extensions{
 			"dc": {
 				"creator": []ext.Extension{
@@ -125,7 +125,7 @@ func TestItemGetExtensionValue(t *testing.T) {
 }
 
 func TestItemGetCustomValue(t *testing.T) {
-	item := &gofeed.Item{
+	item := &feedparsers.Item{
 		Extensions: ext.Extensions{
 			"_custom": {
 				"customField": []ext.Extension{
@@ -153,7 +153,7 @@ func TestItemGetCustomValue(t *testing.T) {
 }
 
 func TestFeedGetExtension(t *testing.T) {
-	feed := &gofeed.Feed{
+	feed := &feedparsers.Feed{
 		Extensions: ext.Extensions{
 			"sy": {
 				"updatePeriod": []ext.Extension{
@@ -188,7 +188,7 @@ func TestFeedGetExtension(t *testing.T) {
 }
 
 func TestFeedGetCustomValue(t *testing.T) {
-	feed := &gofeed.Feed{
+	feed := &feedparsers.Feed{
 		Extensions: ext.Extensions{
 			"_custom": {
 				"customFeedId": []ext.Extension{
@@ -216,7 +216,7 @@ func TestFeedGetCustomValue(t *testing.T) {
 }
 
 func TestMultipleExtensionsWithSameName(t *testing.T) {
-	item := &gofeed.Item{
+	item := &feedparsers.Item{
 		Extensions: ext.Extensions{
 			"_custom": {
 				"tag": []ext.Extension{

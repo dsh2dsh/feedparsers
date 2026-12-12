@@ -1,4 +1,4 @@
-package gofeed_test
+package feedparsers_test
 
 import (
 	"bytes"
@@ -15,9 +15,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dsh2dsh/gofeed/v2"
-	"github.com/dsh2dsh/gofeed/v2/options"
-	"github.com/dsh2dsh/gofeed/v2/rss"
+	"github.com/dsh2dsh/feedparsers"
+	"github.com/dsh2dsh/feedparsers/options"
+	"github.com/dsh2dsh/feedparsers/rss"
 )
 
 func TestParser_Parse(t *testing.T) {
@@ -49,7 +49,7 @@ func TestParser_Parse(t *testing.T) {
 			require.NoError(t, err)
 
 			// Get actual value
-			fp := gofeed.NewParser()
+			fp := feedparsers.NewParser()
 			feed, err := fp.Parse(bytes.NewReader(b))
 
 			if tt.hasError {
@@ -74,7 +74,7 @@ func TestParser_Concurrent(t *testing.T) {
 		"json11_feed.json",
 	}
 
-	fp := gofeed.NewParser()
+	fp := feedparsers.NewParser()
 	var wg sync.WaitGroup
 	for _, test := range feedTests {
 		t.Logf("\nTesting concurrently %s... ", test)
@@ -95,7 +95,7 @@ func ExampleParser_Parse() {
 <title>Sample Feed</title>
 </channel>
 </rss>`
-	fp := gofeed.NewParser()
+	fp := feedparsers.NewParser()
 	feed, err := fp.Parse(strings.NewReader(feedData))
 	if err != nil {
 		panic(err)
@@ -107,7 +107,7 @@ func ExampleParser_Parse() {
 // the lazy-init fix this races on the
 // AtomTranslator/RSSTranslator/JSONTranslator fields under -race.
 func TestParserConcurrentParseString(t *testing.T) {
-	p := gofeed.NewParser()
+	p := feedparsers.NewParser()
 	var wg sync.WaitGroup
 	for range 16 {
 		wg.Go(func() {
@@ -123,7 +123,7 @@ func TestParserKeepOriginalFeed(t *testing.T) {
 	const feed = `<rss version="2.0"><channel><title>t</title><item><title>i</title></item></channel></rss>`
 
 	// Off by default: OriginalFeed() is nil.
-	p := gofeed.NewParser()
+	p := feedparsers.NewParser()
 	f, err := p.Parse(strings.NewReader(feed))
 	require.NoError(t, err)
 	require.NotNil(t, feed)
@@ -146,7 +146,7 @@ func TestParser_Parse_ReaderError(t *testing.T) {
 	r := io.MultiReader(strings.NewReader(`<rss version="2.0"><channel>`),
 		iotest.ErrReader(boom))
 
-	_, err := gofeed.NewParser().Parse(r)
+	_, err := feedparsers.NewParser().Parse(r)
 	assert.ErrorIs(t, err, boom)
 }
 
@@ -161,7 +161,7 @@ func TestParser_Parse_LargeFeed(t *testing.T) {
 	}
 	sb.WriteString(`</channel></rss>`)
 
-	feed, err := gofeed.NewParser().Parse(strings.NewReader(sb.String()))
+	feed, err := feedparsers.NewParser().Parse(strings.NewReader(sb.String()))
 	require.NoError(t, err)
 	require.NotNil(t, feed)
 	assert.Len(t, feed.Items, 2000)
@@ -170,7 +170,7 @@ func TestParser_Parse_LargeFeed(t *testing.T) {
 
 func TestParser_Parse_RootBeyondDetectionWindow(t *testing.T) {
 	pad := "<!-- " + strings.Repeat("x", 8192) + " -->"
-	feed, err := gofeed.NewParser().Parse(
+	feed, err := feedparsers.NewParser().Parse(
 		strings.NewReader(pad + `<rss version="2.0"><channel></channel></rss>`))
 	require.NoError(t, err)
 	require.NotNil(t, feed)
@@ -185,7 +185,7 @@ func TestParser_Parse_LargeJSONFeed(t *testing.T) {
 		`{"version":"https://jsonfeed.org/version/1.1","title":"big","items":[{"id":"1","content_text":%q}]}`,
 		content)
 
-	feed, err := gofeed.NewParser().Parse(strings.NewReader(body))
+	feed, err := feedparsers.NewParser().Parse(strings.NewReader(body))
 	require.NoError(t, err)
 	require.NotNil(t, feed)
 	require.NotEmpty(t, feed.Items)

@@ -1,15 +1,15 @@
-package gofeed
+package feedparsers
 
 import (
 	"errors"
 	"slices"
 	"strconv"
 
-	"github.com/dsh2dsh/gofeed/v2/atom"
-	"github.com/dsh2dsh/gofeed/v2/internal/parsers"
-	"github.com/dsh2dsh/gofeed/v2/json"
-	"github.com/dsh2dsh/gofeed/v2/options"
-	"github.com/dsh2dsh/gofeed/v2/rss"
+	"github.com/dsh2dsh/feedparsers/atom"
+	"github.com/dsh2dsh/feedparsers/internal/parsers"
+	"github.com/dsh2dsh/feedparsers/json"
+	"github.com/dsh2dsh/feedparsers/options"
+	"github.com/dsh2dsh/feedparsers/rss"
 )
 
 // Translator converts a particular feed (atom.Feed or rss.Feed of json.Feed)

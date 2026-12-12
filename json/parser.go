@@ -11,7 +11,7 @@ import (
 	"golang.org/x/text/encoding/unicode"
 	"golang.org/x/text/transform"
 
-	"github.com/dsh2dsh/gofeed/v2/options"
+	"github.com/dsh2dsh/feedparsers/options"
 )
 
 // Parser is an JSON Feed Parser
@@ -29,7 +29,7 @@ func (ap *Parser) Parse(r io.Reader, opts ...options.Option) (*Feed, error) {
 	feed := &Feed{}
 	dec := jsontext.NewDecoder(r)
 	if err := jsonEnc.UnmarshalDecode(dec, feed); err != nil {
-		return nil, fmt.Errorf("gofeed/json: unable unmarshal feed: %w", err)
+		return nil, fmt.Errorf("json: unable unmarshal feed: %w", err)
 	}
 	return feed, nil
 }

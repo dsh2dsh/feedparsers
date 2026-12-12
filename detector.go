@@ -1,4 +1,4 @@
-package gofeed
+package feedparsers
 
 import (
 	"bytes"
@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/dsh2dsh/gofeed/v2/internal/xml"
+	"github.com/dsh2dsh/feedparsers/internal/xml"
 )
 
 // FeedType represents one of the possible feed

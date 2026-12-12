@@ -1,4 +1,4 @@
-module github.com/dsh2dsh/gofeed/v2
+module github.com/dsh2dsh/feedparsers
 
 go 1.27
 

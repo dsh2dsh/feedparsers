@@ -1,11 +1,11 @@
-package gofeed
+package feedparsers
 
 import (
 	"time"
 
-	"github.com/dsh2dsh/gofeed/v2/atom"
-	"github.com/dsh2dsh/gofeed/v2/ext"
-	"github.com/dsh2dsh/gofeed/v2/internal/json"
+	"github.com/dsh2dsh/feedparsers/atom"
+	"github.com/dsh2dsh/feedparsers/ext"
+	"github.com/dsh2dsh/feedparsers/internal/json"
 )
 
 // Feed is the universal Feed type that atom.Feed

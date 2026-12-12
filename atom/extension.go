@@ -3,8 +3,8 @@ package atom
 import (
 	"strings"
 
-	"github.com/dsh2dsh/gofeed/v2/internal/xml"
-	"github.com/dsh2dsh/gofeed/v2/options"
+	"github.com/dsh2dsh/feedparsers/internal/xml"
+	"github.com/dsh2dsh/feedparsers/options"
 )
 
 type ExtensionParser struct {

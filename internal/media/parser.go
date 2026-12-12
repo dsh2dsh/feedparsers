@@ -8,8 +8,8 @@ import (
 
 	xpp "github.com/dsh2dsh/goxpp/v2"
 
-	"github.com/dsh2dsh/gofeed/v2/ext"
-	"github.com/dsh2dsh/gofeed/v2/internal/xml"
+	"github.com/dsh2dsh/feedparsers/ext"
+	"github.com/dsh2dsh/feedparsers/internal/xml"
 )
 
 type parser struct {
@@ -36,8 +36,7 @@ func (self *parser) Parse() (*ext.Media, error) {
 	}
 
 	if err := self.p.Expect(xpp.EndTag, name); err != nil {
-		return nil, fmt.Errorf(
-			"gofeed/media: unexpected state at the end: %w", err)
+		return nil, fmt.Errorf("media: unexpected state at the end: %w", err)
 	}
 	return self.media, nil
 }
@@ -47,8 +46,7 @@ func (self *parser) Err() error {
 	case self.err != nil:
 		return self.err
 	case self.p.Err() != nil:
-		return fmt.Errorf("gofeed/media: xml parser errored: %w",
-			self.p.Err())
+		return fmt.Errorf("media: xml parser errored: %w", self.p.Err())
 	}
 	return nil
 }
@@ -329,8 +327,7 @@ func (self *parser) starRating(name string) (rating ext.MediaStarRating) {
 			case "average":
 				v, err := strconv.ParseFloat(value, 64)
 				if err != nil {
-					return fmt.Errorf("gofeed/media: parse %v=%q as float: %w",
-						name, value, err)
+					return fmt.Errorf("media: parse %v=%q as float: %w", name, value, err)
 				}
 				rating.Average = v
 			case "count":
@@ -355,7 +352,7 @@ func (self *parser) starRating(name string) (rating ext.MediaStarRating) {
 func parseIntTo(name, value string, to *int) error {
 	n, err := strconv.Atoi(value)
 	if err != nil {
-		return fmt.Errorf("gofeed/media: parse %v=%q as int: %w", name, value, err)
+		return fmt.Errorf("media: parse %v=%q as int: %w", name, value, err)
 	}
 	*to = n
 	return nil
