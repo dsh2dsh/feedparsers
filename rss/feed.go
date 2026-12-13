@@ -15,35 +15,37 @@ import (
 
 // Feed is an RSS Feed
 type Feed struct {
-	Title               string                   `json:"title,omitempty"`
-	Links               []string                 `json:"links,omitempty"`
-	AtomLinks           []*atom.Link             `json:"atomLinks,omitempty"`
-	Description         string                   `json:"description,omitempty"`
-	Language            string                   `json:"language,omitempty"`
-	Copyright           string                   `json:"copyright,omitempty"`
-	ManagingEditor      string                   `json:"managingEditor,omitempty"`
-	WebMaster           string                   `json:"webMaster,omitempty"`
-	PubDate             string                   `json:"pubDate,omitempty"`
-	PubDateParsed       *time.Time               `json:"pubDateParsed,omitempty"`
-	LastBuildDate       string                   `json:"lastBuildDate,omitempty"`
-	LastBuildDateParsed *time.Time               `json:"lastBuildDateParsed,omitempty"`
-	Categories          []*Category              `json:"categories,omitempty"`
-	Generator           string                   `json:"generator,omitempty"`
-	Docs                string                   `json:"docs,omitempty"`
-	TTL                 string                   `json:"ttl,omitempty"`
-	Image               *Image                   `json:"image,omitempty"`
-	Rating              string                   `json:"rating,omitempty"`
-	SkipHours           []string                 `json:"skipHours,omitempty"`
-	SkipDays            []string                 `json:"skipDays,omitempty"`
-	Cloud               *Cloud                   `json:"cloud,omitempty"`
-	TextInput           *TextInput               `json:"textInput,omitempty"`
-	AtomExt             *atom.Feed               `json:"atomExt,omitempty"`
-	DublinCoreExt       *ext.DublinCoreExtension `json:"dcExt,omitempty"`
-	ITunesExt           *ext.ITunesFeedExtension `json:"itunesExt,omitempty"`
-	Media               *ext.Media               `json:"media,omitempty"`
-	Extensions          ext.Extensions           `json:"extensions,omitempty"`
-	Items               []*Item                  `json:"items,omitempty"`
-	Version             string                   `json:"version,omitempty"`
+	Title               string       `json:"title,omitempty"`
+	Links               []string     `json:"links,omitempty"`
+	AtomLinks           []*atom.Link `json:"atomLinks,omitempty"`
+	Description         string       `json:"description,omitempty"`
+	Language            string       `json:"language,omitempty"`
+	Copyright           string       `json:"copyright,omitempty"`
+	ManagingEditor      string       `json:"managingEditor,omitempty"`
+	WebMaster           string       `json:"webMaster,omitempty"`
+	PubDate             string       `json:"pubDate,omitempty"`
+	PubDateParsed       *time.Time   `json:"pubDateParsed,omitempty"`
+	LastBuildDate       string       `json:"lastBuildDate,omitempty"`
+	LastBuildDateParsed *time.Time   `json:"lastBuildDateParsed,omitempty"`
+	Categories          []*Category  `json:"categories,omitempty"`
+	Generator           string       `json:"generator,omitempty"`
+	Docs                string       `json:"docs,omitempty"`
+	TTL                 string       `json:"ttl,omitempty"`
+	Image               *Image       `json:"image,omitempty"`
+	Rating              string       `json:"rating,omitempty"`
+	SkipHours           []string     `json:"skipHours,omitempty"`
+	SkipDays            []string     `json:"skipDays,omitempty"`
+	Cloud               *Cloud       `json:"cloud,omitempty"`
+	TextInput           *TextInput   `json:"textInput,omitempty"`
+	Items               []*Item      `json:"items,omitempty"`
+	Version             string       `json:"version,omitempty"`
+
+	Atom       *atom.Feed               `json:"atomExt,omitempty"`
+	DublinCore *ext.DublinCoreExtension `json:"dcExt,omitempty"`
+	ITunes     *ext.ITunesFeedExtension `json:"itunesExt,omitempty"`
+	Media      *ext.Media               `json:"media,omitempty"`
+
+	Extensions ext.Extensions `json:"extensions,omitempty"`
 }
 
 // Image is an image that represents the feed
@@ -92,8 +94,8 @@ func (self *Feed) GetTitle() string {
 	switch {
 	case self.Title != "":
 		return self.Title
-	case self.DublinCoreExt != nil:
-		return self.DublinCoreExt.Title
+	case self.DublinCore != nil:
+		return self.DublinCore.Title
 	}
 	return ""
 }
@@ -102,8 +104,8 @@ func (self *Feed) GetDescription() string {
 	switch {
 	case self.Description != "":
 		return self.Description
-	case self.ITunesExt != nil && self.ITunesExt.Summary != "":
-		return self.ITunesExt.Summary
+	case self.ITunes != nil && self.ITunes.Summary != "":
+		return self.ITunes.Summary
 	}
 	return ""
 }
@@ -153,8 +155,8 @@ func (self *Feed) GetUpdated() string {
 	switch {
 	case self.LastBuildDate != "":
 		return self.LastBuildDate
-	case self.DublinCoreExt != nil:
-		return self.DublinCoreExt.Date
+	case self.DublinCore != nil:
+		return self.DublinCore.Date
 	}
 	return ""
 }
@@ -164,11 +166,11 @@ func (self *Feed) GetUpdatedParsed() *time.Time {
 		return self.LastBuildDateParsed
 	}
 
-	if self.DublinCoreExt == nil || self.DublinCoreExt.Date == "" {
+	if self.DublinCore == nil || self.DublinCore.Date == "" {
 		return nil
 	}
 
-	if date, err := date.Parse(self.DublinCoreExt.Date); err == nil {
+	if date, err := date.Parse(self.DublinCore.Date); err == nil {
 		return &date
 	}
 	return nil
@@ -184,24 +186,24 @@ func (self *Feed) GetAuthor() (name, address string, ok bool) {
 		return name, address, true
 	}
 
-	if self.DublinCoreExt != nil {
+	if self.DublinCore != nil {
 		switch {
-		case self.DublinCoreExt.Author != "":
-			name, address = parsers.ParseNameAddress(self.DublinCoreExt.Author)
+		case self.DublinCore.Author != "":
+			name, address = parsers.ParseNameAddress(self.DublinCore.Author)
 			return name, address, true
-		case self.DublinCoreExt.Creator != "":
-			name, address = parsers.ParseNameAddress(self.DublinCoreExt.Creator)
+		case self.DublinCore.Creator != "":
+			name, address = parsers.ParseNameAddress(self.DublinCore.Creator)
 			return name, address, true
 		}
 	}
 
-	if self.ITunesExt != nil {
+	if self.ITunes != nil {
 		switch {
-		case self.ITunesExt.Author != "":
-			name, address = parsers.ParseNameAddress(self.ITunesExt.Author)
+		case self.ITunes.Author != "":
+			name, address = parsers.ParseNameAddress(self.ITunes.Author)
 			return name, address, true
-		case self.ITunesExt.Owner != nil:
-			owner := self.ITunesExt.Owner
+		case self.ITunes.Owner != nil:
+			owner := self.ITunes.Owner
 			return owner.Name, owner.Email, true
 		}
 	}
@@ -212,8 +214,8 @@ func (self *Feed) GetLanguage() string {
 	switch {
 	case self.Language != "":
 		return self.Language
-	case self.DublinCoreExt != nil:
-		return self.DublinCoreExt.Language
+	case self.DublinCore != nil:
+		return self.DublinCore.Language
 	}
 	return ""
 }
@@ -223,8 +225,8 @@ func (self *Feed) GetImage() *Image {
 		return self.Image
 	}
 
-	if self.ITunesExt != nil && self.ITunesExt.Image != "" {
-		return &Image{URL: self.ITunesExt.Image}
+	if self.ITunes != nil && self.ITunes.Image != "" {
+		return &Image{URL: self.ITunes.Image}
 	}
 
 	if self.Media == nil {
@@ -244,8 +246,8 @@ func (self *Feed) GetCopyright() string {
 	switch {
 	case self.Copyright != "":
 		return self.Copyright
-	case self.DublinCoreExt != nil:
-		return self.DublinCoreExt.Rights
+	case self.DublinCore != nil:
+		return self.DublinCore.Rights
 	}
 	return ""
 }
@@ -261,7 +263,7 @@ func (self *Feed) categoriesIter(yield func(string) bool) {
 		}
 	}
 
-	if itunes := self.ITunesExt; itunes != nil {
+	if itunes := self.ITunes; itunes != nil {
 		if itunes.Keywords != "" {
 			for s := range strings.SplitSeq(itunes.Keywords, ",") {
 				if s = strings.TrimSpace(s); s == "" {
@@ -285,7 +287,7 @@ func (self *Feed) categoriesIter(yield func(string) bool) {
 		}
 	}
 
-	if dc := self.DublinCoreExt; dc != nil && dc.Subject != "" {
+	if dc := self.DublinCore; dc != nil && dc.Subject != "" {
 		if !yield(dc.Subject) {
 			return
 		}
@@ -314,24 +316,26 @@ func (self *Feed) GetTTL() int {
 
 // Item is an RSS Item
 type Item struct {
-	Title         string                   `json:"title,omitempty"`
-	Links         []string                 `json:"links,omitempty"`
-	AtomLinks     []*atom.Link             `json:"atomLinks,omitempty"`
-	Description   string                   `json:"description,omitempty"`
-	Content       string                   `json:"content,omitempty"`
-	Author        string                   `json:"author,omitempty"`
-	Categories    []*Category              `json:"categories,omitempty"`
-	Comments      string                   `json:"comments,omitempty"`
-	Enclosure     *Enclosure               `json:"enclosure,omitempty"`
-	GUID          *GUID                    `json:"guid,omitempty"`
-	PubDate       string                   `json:"pubDate,omitempty"`
-	PubDateParsed *time.Time               `json:"pubDateParsed,omitempty"`
-	Source        *Source                  `json:"source,omitempty"`
-	AtomExt       *atom.Entry              `json:"atomExt,omitempty"`
-	DublinCoreExt *ext.DublinCoreExtension `json:"dcExt,omitempty"`
-	ITunesExt     *ext.ITunesItemExtension `json:"itunesExt,omitempty"`
-	Media         *ext.Media               `json:"media,omitempty"`
-	Extensions    ext.Extensions           `json:"extensions,omitempty"`
+	Title         string       `json:"title,omitempty"`
+	Links         []string     `json:"links,omitempty"`
+	AtomLinks     []*atom.Link `json:"atomLinks,omitempty"`
+	Description   string       `json:"description,omitempty"`
+	Content       string       `json:"content,omitempty"`
+	Author        string       `json:"author,omitempty"`
+	Categories    []*Category  `json:"categories,omitempty"`
+	Comments      string       `json:"comments,omitempty"`
+	Enclosure     *Enclosure   `json:"enclosure,omitempty"`
+	GUID          *GUID        `json:"guid,omitempty"`
+	PubDate       string       `json:"pubDate,omitempty"`
+	PubDateParsed *time.Time   `json:"pubDateParsed,omitempty"`
+	Source        *Source      `json:"source,omitempty"`
+
+	Atom       *atom.Entry              `json:"atomExt,omitempty"`
+	DublinCore *ext.DublinCoreExtension `json:"dcExt,omitempty"`
+	ITunes     *ext.ITunesItemExtension `json:"itunesExt,omitempty"`
+	Media      *ext.Media               `json:"media,omitempty"`
+
+	Extensions ext.Extensions `json:"extensions,omitempty"`
 }
 
 // Enclosure is a media object that is attached to
@@ -359,8 +363,8 @@ func (self *Item) GetTitle() string {
 	switch {
 	case self.Title != "":
 		return self.Title
-	case self.DublinCoreExt != nil:
-		return self.DublinCoreExt.Title
+	case self.DublinCore != nil:
+		return self.DublinCore.Title
 	}
 	return ""
 }
@@ -369,8 +373,8 @@ func (self *Item) GetContent() string {
 	switch {
 	case self.Content != "":
 		return self.Content
-	case self.AtomExt != nil && self.AtomExt.Content != nil:
-		return self.AtomExt.Content.Value
+	case self.Atom != nil && self.Atom.Content != nil:
+		return self.Atom.Content.Value
 	}
 	return ""
 }
@@ -379,18 +383,18 @@ func (self *Item) GetDescription() string {
 	switch {
 	case self.Description != "":
 		return self.Description
-	case self.DublinCoreExt != nil && self.DublinCoreExt.Description != "":
-		return self.DublinCoreExt.Description
-	case self.AtomExt != nil && self.AtomExt.Summary != "":
-		return self.AtomExt.Summary
+	case self.DublinCore != nil && self.DublinCore.Description != "":
+		return self.DublinCore.Description
+	case self.Atom != nil && self.Atom.Summary != "":
+		return self.Atom.Summary
 	}
 
-	if self.ITunesExt != nil {
+	if self.ITunes != nil {
 		switch {
-		case self.ITunesExt.Summary != "":
-			return self.ITunesExt.Summary
-		case self.ITunesExt.Subtitle != "":
-			return self.ITunesExt.Subtitle
+		case self.ITunes.Summary != "":
+			return self.ITunes.Summary
+		case self.ITunes.Subtitle != "":
+			return self.ITunes.Subtitle
 		}
 	}
 
@@ -402,24 +406,24 @@ func (self *Item) GetDescription() string {
 
 func (self *Item) GetUpdated() string {
 	switch {
-	case self.DublinCoreExt != nil && self.DublinCoreExt.Date != "":
-		return self.DublinCoreExt.Date
-	case self.AtomExt != nil && self.AtomExt.Updated != "":
-		return self.AtomExt.Updated
+	case self.DublinCore != nil && self.DublinCore.Date != "":
+		return self.DublinCore.Date
+	case self.Atom != nil && self.Atom.Updated != "":
+		return self.Atom.Updated
 	}
 	return ""
 }
 
 func (self *Item) GetUpdatedParsed() *time.Time {
-	if self.DublinCoreExt != nil && self.DublinCoreExt.Date != "" {
-		pubDateParsed, err := date.Parse(self.DublinCoreExt.Date)
+	if self.DublinCore != nil && self.DublinCore.Date != "" {
+		pubDateParsed, err := date.Parse(self.DublinCore.Date)
 		if err == nil {
 			return &pubDateParsed
 		}
 	}
 
-	if self.AtomExt != nil {
-		return self.AtomExt.UpdatedParsed
+	if self.Atom != nil {
+		return self.Atom.UpdatedParsed
 	}
 	return nil
 }
@@ -428,10 +432,10 @@ func (self *Item) GetPublished() string {
 	switch {
 	case self.PubDate != "":
 		return self.PubDate
-	case self.DublinCoreExt != nil && self.DublinCoreExt.Date != "":
-		return self.DublinCoreExt.Date
-	case self.AtomExt != nil && self.AtomExt.Published != "":
-		return self.AtomExt.Published
+	case self.DublinCore != nil && self.DublinCore.Date != "":
+		return self.DublinCore.Date
+	case self.Atom != nil && self.Atom.Published != "":
+		return self.Atom.Published
 	}
 	return ""
 }
@@ -441,15 +445,15 @@ func (self *Item) GetPublishedParsed() *time.Time {
 		return self.PubDateParsed
 	}
 
-	if self.DublinCoreExt != nil && self.DublinCoreExt.Date != "" {
-		pubDateParsed, err := date.Parse(self.DublinCoreExt.Date)
+	if self.DublinCore != nil && self.DublinCore.Date != "" {
+		pubDateParsed, err := date.Parse(self.DublinCore.Date)
 		if err == nil {
 			return &pubDateParsed
 		}
 	}
 
-	if self.AtomExt != nil {
-		return self.AtomExt.PublishedParsed
+	if self.Atom != nil {
+		return self.Atom.PublishedParsed
 	}
 	return nil
 }
@@ -460,24 +464,24 @@ func (self *Item) GetAuthor() (name, address string, ok bool) {
 		return name, address, true
 	}
 
-	if self.DublinCoreExt != nil {
+	if self.DublinCore != nil {
 		switch {
-		case self.DublinCoreExt.Author != "":
-			name, address = parsers.ParseNameAddress(self.DublinCoreExt.Author)
+		case self.DublinCore.Author != "":
+			name, address = parsers.ParseNameAddress(self.DublinCore.Author)
 			return name, address, true
-		case self.DublinCoreExt.Creator != "":
-			name, address = parsers.ParseNameAddress(self.DublinCoreExt.Creator)
+		case self.DublinCore.Creator != "":
+			name, address = parsers.ParseNameAddress(self.DublinCore.Creator)
 			return name, address, true
 		}
 	}
 
-	if self.ITunesExt != nil && self.ITunesExt.Author != "" {
-		name, address = parsers.ParseNameAddress(self.ITunesExt.Author)
+	if self.ITunes != nil && self.ITunes.Author != "" {
+		name, address = parsers.ParseNameAddress(self.ITunes.Author)
 		return name, address, true
 	}
 
-	if self.AtomExt != nil {
-		if person := self.AtomExt.GetAuthor(); person != nil {
+	if self.Atom != nil {
+		if person := self.Atom.GetAuthor(); person != nil {
 			return person.Name, person.Email, true
 		}
 	}
@@ -492,8 +496,8 @@ func (self *Item) GetGUID() string {
 }
 
 func (self *Item) ImageURL() string {
-	if self.ITunesExt != nil && self.ITunesExt.Image != "" {
-		return self.ITunesExt.Image
+	if self.ITunes != nil && self.ITunes.Image != "" {
+		return self.ITunes.Image
 	}
 
 	if self.Media != nil {
@@ -524,7 +528,7 @@ func (self *Item) categoriesIter(yield func(string) bool) {
 		}
 	}
 
-	if itunes := self.ITunesExt; itunes != nil {
+	if itunes := self.ITunes; itunes != nil {
 		if itunes.Keywords != "" {
 			for s := range strings.SplitSeq(itunes.Keywords, ",") {
 				if s = strings.TrimSpace(s); s == "" {
@@ -537,7 +541,7 @@ func (self *Item) categoriesIter(yield func(string) bool) {
 		}
 	}
 
-	if dc := self.DublinCoreExt; dc != nil {
+	if dc := self.DublinCore; dc != nil {
 		if dc.Subject != "" {
 			if !yield(dc.Subject) {
 				return
@@ -553,7 +557,7 @@ func (self *Item) categoriesIter(yield func(string) bool) {
 		}
 	}
 
-	if atom := self.AtomExt; atom != nil {
+	if atom := self.Atom; atom != nil {
 		for c := range atom.AllCategories() {
 			if !yield(c) {
 				return

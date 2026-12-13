@@ -92,10 +92,10 @@ func (self *Parser) root(name string) {
 		}
 	}
 
-	if self.err != nil || self.feed.AtomExt == nil {
+	if self.err != nil || self.feed.Atom == nil {
 		return
 	}
-	self.feed.AtomLinks = self.feed.AtomExt.Links
+	self.feed.AtomLinks = self.feed.Atom.Links
 }
 
 func (self *Parser) namespacePrefix() string {
@@ -231,8 +231,8 @@ func (self *Parser) appendItem(name string, items []*Item) []*Item {
 		return items
 	}
 
-	if item.AtomExt != nil {
-		item.AtomLinks = item.AtomExt.Links
+	if item.Atom != nil {
+		item.AtomLinks = item.Atom.Links
 	}
 	return append(items, item)
 }
@@ -615,13 +615,13 @@ func (self *Parser) parseChannelExt(name string, rss *Feed) bool {
 	case "":
 		return false
 	case "dc":
-		rss.DublinCoreExt = self.dublinCore(rss.DublinCoreExt)
+		rss.DublinCore = self.dublinCore(rss.DublinCore)
 	case "itunes":
-		rss.ITunesExt = self.itunesFeed(rss.ITunesExt)
+		rss.ITunes = self.itunesFeed(rss.ITunes)
 	case "media":
 		rss.Media = self.media(rss.Media)
 	case "atom", "atom10", "atom03":
-		rss.AtomExt = self.atomFeed(rss.AtomExt)
+		rss.Atom = self.atomFeed(rss.Atom)
 	default:
 		rss.Extensions = self.extensions(name, rss.Extensions)
 	}
@@ -672,13 +672,13 @@ func (self *Parser) parseItemExt(name string, item *Item) bool {
 	case "":
 		return false
 	case "dc":
-		item.DublinCoreExt = self.dublinCore(item.DublinCoreExt)
+		item.DublinCore = self.dublinCore(item.DublinCore)
 	case "itunes":
-		item.ITunesExt = self.itunesItem(item.ITunesExt)
+		item.ITunes = self.itunesItem(item.ITunes)
 	case "media":
 		item.Media = self.media(item.Media)
 	case "atom", "atom10", "atom03":
-		item.AtomExt = self.atomEntry(item.AtomExt)
+		item.Atom = self.atomEntry(item.Atom)
 	default:
 		item.Extensions = self.extensions(name, item.Extensions)
 	}
