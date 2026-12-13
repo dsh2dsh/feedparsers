@@ -48,7 +48,9 @@ func TestParser_Parse(t *testing.T) {
 func processTestFiles(t *testing.T, dirPath string,
 	parserFunc func(r io.Reader) (*rss.Feed, error),
 ) {
-	files, _ := filepath.Glob(path.Join(dirPath, "*.xml"))
+	files, err := filepath.Glob(path.Join(dirPath, "*.xml"))
+	require.NoError(t, err)
+
 	for _, f := range files {
 		base := filepath.Base(f)
 		name := strings.TrimSuffix(base, filepath.Ext(base))

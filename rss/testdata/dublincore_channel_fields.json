@@ -1,0 +1,14 @@
+{
+  "title": "Feed Title",
+  "updated": "2006-01-02T15:04:05Z",
+  "updatedParsed": "2006-01-02T15:04:05Z",
+  "dcExt": {
+    "creator": "Jane Doe",
+    "subject": "Technology",
+    "publisher": "Example Publisher",
+    "date": "2006-01-02T15:04:05Z",
+    "language": "en-us",
+    "rights": "Copyright 2006 Example"
+  },
+  "version": "2.0"
+}

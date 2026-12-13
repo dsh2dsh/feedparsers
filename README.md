@@ -40,7 +40,24 @@ AI slop.
 
 ## Basic usage
 
-### RSS feed
+### Detect feed type
+
+``` go
+data := `
+<rss version="2.0">
+  <channel>
+    <title>Sample Feed</title>
+  </channel>
+</rss>`
+
+feedType := feedparsers.DetectFeedBytes([]byte(data))
+if feedType == feedparsers.FeedTypeRSS {
+  fmt.Println("Wow! This is an RSS feed!")
+}
+// Output: Wow! This is an RSS feed!
+```
+
+### Parse RSS feed
 
 ```go
 import (
@@ -60,7 +77,7 @@ rssFeed, _ := rss.NewParser().Parse(strings.NewReader(feedData))
 fmt.Println(rssFeed.WebMaster)
 ```
 
-### Atom feed
+### Parse Atom feed
 
 ```go
 import (
@@ -78,7 +95,7 @@ atomFeed, _ := atom.NewParser().Parse(strings.NewReader(feedData))
 fmt.Println(atomFeed.Subtitle)
 ```
 
-### JSON feed
+### Parse JSON feed
 
 ```go
 import (

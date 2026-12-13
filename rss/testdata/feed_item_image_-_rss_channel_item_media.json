@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "title": "rss item image from media content",
+      "media": {
+        "content": [
+          {
+            "medium": "image",
+            "url": "https://example.com/blog-open.png",
+            "title": [
+              {
+                "type": "html",
+                "text": "blog-open"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "version": "2.0"
+}

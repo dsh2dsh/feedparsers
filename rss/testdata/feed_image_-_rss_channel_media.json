@@ -1,0 +1,11 @@
+{
+  "version": "0.91",
+  "media": {
+    "content": [
+      {
+        "url": "http://example.com/channel.png",
+        "medium": "image"
+      }
+    ]
+  }
+}

@@ -3,20 +3,17 @@ package feedparsers
 import (
 	"bytes"
 	"encoding/json/jsontext"
-	"io"
 	"strings"
 	"unicode"
 
 	"github.com/dsh2dsh/feedparsers/internal/xml"
 )
 
-// FeedType represents one of the possible feed
-// types that we can detect.
+// FeedType represents one of the possible feed types that we can detect.
 type FeedType int
 
 const (
-	// FeedTypeUnknown represents a feed that could not have its
-	// type determiend.
+	// FeedTypeUnknown represents a feed that could not have its type determiend.
 	FeedTypeUnknown FeedType = iota
 	// FeedTypeAtom repesents an Atom feed
 	FeedTypeAtom
@@ -25,17 +22,6 @@ const (
 	// FeedTypeJSON represents a JSON feed
 	FeedTypeJSON
 )
-
-// DetectFeedType attempts to determine the type of feed by looking for specific
-// xml elements, unique to the various feed types. It returns FeedTypeUnknown
-// when the reader fails before the type can be determined.
-func DetectFeedType(feed io.Reader) FeedType {
-	var buffer bytes.Buffer
-	if _, err := buffer.ReadFrom(feed); err != nil {
-		return FeedTypeUnknown
-	}
-	return DetectFeedBytes(buffer.Bytes())
-}
 
 // DetectFeedBytes attempts to determine the type of feed by looking for
 // specific xml elements, unique to the various feed types.
