@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/dsh2dsh/feedparsers/ext"
-	"github.com/dsh2dsh/feedparsers/internal/json"
+	ijson "github.com/dsh2dsh/feedparsers/internal/json"
 )
 
 // Feed is an Atom Feed
@@ -67,7 +67,7 @@ type Category struct {
 }
 
 func (self *Feed) String() string {
-	s, _ := json.MarshalString(self)
+	s, _ := ijson.MarshalString(self)
 	return s
 }
 

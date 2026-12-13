@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/dsh2dsh/feedparsers/internal/date"
-	"github.com/dsh2dsh/feedparsers/internal/json"
+	ijson "github.com/dsh2dsh/feedparsers/internal/json"
 )
 
 // Feed describes the structure for JSON Feed v1.0
@@ -34,7 +34,7 @@ type Feed struct {
 }
 
 func (self *Feed) String() string {
-	s, _ := json.MarshalString(self)
+	s, _ := ijson.MarshalString(self)
 	return s
 }
 

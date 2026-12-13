@@ -2,7 +2,7 @@ package json
 
 import (
 	"encoding/json/jsontext"
-	jsonEnc "encoding/json/v2"
+	stdjson "encoding/json/v2"
 	"fmt"
 	"strings"
 )
@@ -14,7 +14,7 @@ func MarshalString(v any) (string, error) {
 		jsontext.SpaceAfterComma(true),
 		jsontext.WithIndent("  "))
 
-	if err := jsonEnc.MarshalEncode(enc, v); err != nil {
+	if err := stdjson.MarshalEncode(enc, v); err != nil {
 		return "", fmt.Errorf("json: marshal to string: %w", err)
 	}
 	return b.String(), nil

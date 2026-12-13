@@ -9,7 +9,7 @@ import (
 	"github.com/dsh2dsh/feedparsers/atom"
 	"github.com/dsh2dsh/feedparsers/ext"
 	"github.com/dsh2dsh/feedparsers/internal/date"
-	"github.com/dsh2dsh/feedparsers/internal/json"
+	ijson "github.com/dsh2dsh/feedparsers/internal/json"
 	"github.com/dsh2dsh/feedparsers/internal/parsers"
 )
 
@@ -84,7 +84,7 @@ type Cloud struct {
 }
 
 func (self *Feed) String() string {
-	s, _ := json.MarshalString(self)
+	s, _ := ijson.MarshalString(self)
 	return s
 }
 
