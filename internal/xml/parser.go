@@ -30,7 +30,7 @@ var uriAttrs = map[string]struct{}{
 type Parser struct {
 	*xpp.XMLPullParser
 
-	opts        options.Parse
+	opts        options.Config
 	validReader ValidReader
 	err         error
 }

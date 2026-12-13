@@ -6,11 +6,8 @@ import (
 	"golang.org/x/net/html/charset"
 )
 
-// Parse configures how feeds are parsed
-type Parse struct {
-	// Keep reference to the original format-specific feed
-	KeepOriginalFeed bool
-
+// Config configures how feeds are parsed
+type Config struct {
 	// Skip any element or extension, which the parser doesn't know. So instead of
 	// parse it into [ext.Extensions] map, the parser skips it.
 	SkipUnknownElements bool
@@ -27,10 +24,10 @@ type Parse struct {
 	StrictChars bool
 }
 
-type Option func(opts *Parse)
+type Option func(opts *Config)
 
 // Apply applies every option from array of opts and returns self ref.
-func (self *Parse) Apply(opts ...Option) *Parse {
+func (self *Config) Apply(opts ...Option) *Config {
 	for _, fn := range opts {
 		fn(self)
 	}
@@ -41,35 +38,28 @@ func (self *Parse) Apply(opts ...Option) *Parse {
 	return self
 }
 
-// WithKeepOriginalFeed sets [Parse.KeepOriginalFeed] to given value. It defines
-// keep or not reference to the original format-specific feed. By default
-// doesn't keep.
-func WithKeepOriginalFeed(v bool) Option {
-	return func(opts *Parse) { opts.KeepOriginalFeed = v }
-}
-
 // From copies all given options.
-func From(v Parse) Option {
-	return func(opts *Parse) { *opts = v }
+func From(v Config) Option {
+	return func(opts *Config) { *opts = v }
 }
 
 // WithSkipUnknownElements configures the parser to skip any element or
 // extension, which the parser doesn't know. So instead of parse it into
 // [ext.Extensions] map, the parser skips it.
 func WithSkipUnknownElements(v bool) Option {
-	return func(opts *Parse) { opts.SkipUnknownElements = v }
+	return func(opts *Config) { opts.SkipUnknownElements = v }
 }
 
 // WithCharsetReader configures the XML parser to use given fn to generate
-// charset-conversion reader. See [Parse.CharsetReader] for details.
+// charset-conversion reader. See [Config.CharsetReader] for details.
 func WithCharsetReader(
 	fn func(charset string, input io.Reader) (io.Reader, error),
 ) Option {
-	return func(opts *Parse) { opts.CharsetReader = fn }
+	return func(opts *Config) { opts.CharsetReader = fn }
 }
 
 // WithStrictChars configures parser don't skip invalid UTF-8 or XML characters.
-// See [Parse.StrictChars] for details.
+// See [Config.StrictChars] for details.
 func WithStrictChars(v bool) Option {
-	return func(opts *Parse) { opts.StrictChars = v }
+	return func(opts *Config) { opts.StrictChars = v }
 }

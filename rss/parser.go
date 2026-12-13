@@ -27,7 +27,7 @@ type Parser struct {
 	feed *Feed
 	err  error
 
-	opts options.Parse
+	opts options.Config
 	atom *atom.ExtensionParser
 }
 

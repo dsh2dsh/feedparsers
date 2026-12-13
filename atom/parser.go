@@ -38,7 +38,7 @@ type Parser struct {
 	feed *Feed
 	err  error
 
-	opts options.Parse
+	opts options.Config
 }
 
 var emptyAttrs = map[string]string{}
