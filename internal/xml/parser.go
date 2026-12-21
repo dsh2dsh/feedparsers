@@ -176,12 +176,14 @@ func (self *Parser) WithText(name string, init func() error,
 	return self.Expect(xpp.EndTag, name)
 }
 
-func (self *Parser) MakeChildrenSeq(name string) (iter.Seq[string], error) {
+func (self *Parser) MakeChildrenSeq(name string, filters ...FilterOption,
+) (iter.Seq[string], error) {
 	if err := self.Expect(xpp.StartTag, name); err != nil {
 		return nil, err
 	}
 
 	return func(yield func(string) bool) {
+	eventLoop:
 		for {
 			event, err := self.Next()
 			switch {
@@ -193,9 +195,24 @@ func (self *Parser) MakeChildrenSeq(name string) (iter.Seq[string], error) {
 					self.err = self.Expect(xpp.EndTag, name)
 				}
 				return
-			case !yield(strings.ToLower(self.Name)):
-				return
 			}
+
+			if len(filters) == 0 {
+				if !yield(strings.ToLower(self.Name)) {
+					return
+				}
+				continue eventLoop
+			}
+
+			for _, fn := range filters {
+				if fn(self) {
+					if !yield(strings.ToLower(self.Name)) {
+						return
+					}
+					continue eventLoop
+				}
+			}
+			self.Skip(name)
 		}
 	}, nil
 }

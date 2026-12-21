@@ -7,6 +7,11 @@ import (
 	"github.com/dsh2dsh/feedparsers/options"
 )
 
+var extensionFilters = [...]xml.FilterOption{
+	xml.WithNamespacePrefixes("", "atom", "atom03", "atom10"),
+	xml.WithDefaultNamespace(),
+}
+
 type ExtensionParser struct {
 	atom Parser
 	p    *xml.Parser
@@ -14,7 +19,7 @@ type ExtensionParser struct {
 
 func NewExtension(p *xml.Parser, opts ...options.Option) *ExtensionParser {
 	self := &ExtensionParser{
-		atom: Parser{p: p},
+		atom: Parser{p: p, filters: extensionFilters[:]},
 		p:    p,
 	}
 	self.atom.opts.Apply(opts...)

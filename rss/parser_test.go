@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/text/encoding/unicode"
 
+	"github.com/dsh2dsh/feedparsers/atom"
 	"github.com/dsh2dsh/feedparsers/options"
 	"github.com/dsh2dsh/feedparsers/rss"
 )
@@ -215,4 +216,168 @@ func TestParser_Parse_textInputXMLBase(t *testing.T) {
 
 	require.Len(t, contents, 1)
 	assert.Equal(t, "https://example.org/media/clip.mp4", contents[0].URL)
+}
+
+func TestRSSAtomAuthorNamespaces(t *testing.T) {
+	tests := []struct {
+		name string
+		in   string
+		want atom.Person
+	}{
+		{
+			"foreign namespace before Atom name",
+			`
+<rss version="2.0" xmlns:a="http://www.w3.org/2005/Atom" xmlns:x="urn:example:org">
+  <channel>
+    <title>T</title>
+    <a:author>
+      <x:name>Desk</x:name>
+      <a:name>Jane</a:name>
+      <x:email>desk@example.org</x:email>
+      <a:email>jane@example.org</a:email>
+    </a:author>
+  </channel>
+</rss>`,
+			atom.Person{Name: "Jane", Email: "jane@example.org"},
+		},
+		{
+			"foreign email without Atom email",
+			`
+<rss version="2.0" xmlns:a="http://www.w3.org/2005/Atom" xmlns:x="urn:example:org">
+  <channel>
+    <title>T</title>
+    <a:author>
+      <a:name>Jane</a:name>
+      <x:email>desk@example.org</x:email>
+    </a:author>
+  </channel>
+</rss>`,
+			atom.Person{Name: "Jane"},
+		},
+		{
+			"foreign default namespace",
+			`
+<rss version="2.0" xmlns:a="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>T</title>
+    <a:author>
+      <name xmlns="urn:example:org">Desk</name>
+      <a:name>Jane</a:name>
+    </a:author>
+  </channel>
+</rss>`,
+			atom.Person{Name: "Jane"},
+		},
+		{
+			"foreign uri before Atom uri",
+			`
+<rss version="2.0" xmlns:a="http://www.w3.org/2005/Atom" xmlns:x="urn:example:org">
+  <channel>
+    <title>T</title>
+    <a:author>
+      <a:name>Jane</a:name>
+      <x:uri>https://bad.example/</x:uri>
+      <a:uri>https://jane.example/</a:uri>
+    </a:author>
+  </channel>
+</rss>`,
+			atom.Person{Name: "Jane", URI: "https://jane.example/"},
+		},
+		{
+			"undeclared atom10 prefix",
+			`
+<rss version="2.0">
+  <channel>
+    <title>T</title>
+    <atom10:author>
+      <atom10:name>Jane</atom10:name>
+    </atom10:author>
+  </channel>
+</rss>`,
+			atom.Person{Name: "Jane"},
+		},
+		{
+			"undeclared atom prefix",
+			`
+<rss version="2.0">
+  <channel>
+    <title>T</title>
+    <atom:author>
+      <atom:name>Jane</atom:name>
+      <atom:email>jane@example.org</atom:email>
+    </atom:author>
+  </channel>
+</rss>`,
+			atom.Person{Name: "Jane", Email: "jane@example.org"},
+		},
+		{
+			"unprefixed children",
+			`
+<rss version="2.0" xmlns:a="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>T</title>
+    <a:author>
+      <name>Jane</name>
+      <email>jane@example.org</email>
+    </a:author>
+  </channel>
+</rss>`,
+			atom.Person{Name: "Jane", Email: "jane@example.org"},
+		},
+		{
+			"RSS 1.0 default namespace",
+			`
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:a="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>T</title>
+    <a:author>
+      <name>Jane</name>
+      <email>jane@example.org</email>
+    </a:author>
+  </channel>
+</rdf:RDF>`,
+			atom.Person{Name: "Jane", Email: "jane@example.org"},
+		},
+		{
+			"RSS 1.0 bare name before Atom name",
+			`
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:a="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>T</title>
+    <a:author>
+      <name>Desk</name>
+      <a:name>Jane</a:name>
+    </a:author>
+  </channel>
+</rdf:RDF>`,
+			atom.Person{Name: "Jane"},
+		},
+		{
+			"bare name before Atom name",
+			`
+<rss version="2.0" xmlns:a="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>T</title>
+    <a:author>
+      <name>Desk</name>
+      <a:name>Jane</a:name>
+    </a:author>
+  </channel>
+</rss>`,
+			atom.Person{Name: "Jane"},
+		},
+	}
+
+	p := rss.NewParser()
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f, err := p.Parse(strings.NewReader(tt.in))
+			require.NoError(t, err)
+
+			require.NotNil(t, f.Atom)
+			require.Len(t, f.Atom.Authors, 1)
+			assert.Equal(t, &tt.want, f.Atom.Authors[0])
+		})
+	}
 }

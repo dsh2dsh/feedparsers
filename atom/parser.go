@@ -38,7 +38,8 @@ type Parser struct {
 	feed *Feed
 	err  error
 
-	opts options.Config
+	opts    options.Config
+	filters []xml.FilterOption
 }
 
 var emptyAttrs = map[string]string{}
@@ -86,7 +87,7 @@ func (self *Parser) root() {
 }
 
 func (self *Parser) makeChildrenSeq(name string) iter.Seq[string] {
-	children, err := self.p.MakeChildrenSeq(name)
+	children, err := self.p.MakeChildrenSeq(name, self.filters...)
 	if err != nil {
 		self.err = err
 		return nil
