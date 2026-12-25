@@ -9,10 +9,12 @@ import (
 	"github.com/itlightning/dateparse"
 )
 
+var stripEOLs = strings.NewReplacer("\r", "", "\n", "")
+
 // ParseDate parses a given date string using a large list of commonly found
 // feed date formats.
 func Parse(ds string) (time.Time, error) {
-	ds = strings.TrimSpace(ds)
+	ds = stripEOLs.Replace(strings.TrimSpace(ds))
 	if ds == "" {
 		return time.Time{}, errors.New("date string is empty")
 	}

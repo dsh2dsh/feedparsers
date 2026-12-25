@@ -236,3 +236,14 @@ func TestParseDateRFC3339LowerCase(t *testing.T) {
 		require.Error(t, err2, "we can't parse %q, but time.Parse can", in)
 	}
 }
+
+func TestParse_multilineDate(t *testing.T) {
+	want, err := Parse("2026-12-24T02:00:00Z")
+	require.NoError(t, err)
+
+	got, err := Parse(`2026-12-24
+T02:00:00
+Z`)
+	require.NoError(t, err)
+	assert.Equal(t, want, got)
+}
